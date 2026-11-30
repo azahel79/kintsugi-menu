@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useRef, useState, useTransition } from 'react';
 import { Aviso } from '@/components/admin/Form';
-import { subirFoto } from '@/components/admin/ImagePicker';
+import { ACEPTA_IMAGENES, subirFoto } from '@/components/admin/ImagePicker';
 import { guardarImagenNegocio } from '@/lib/actions';
 
 type Fondo = { destino: string; nombre: string; url: string | null; predeterminado: 'sumi' | 'ninguno' };
@@ -84,7 +84,7 @@ export function Fondos({ fondos }: { fondos: Fondo[] }) {
       <input
         ref={input}
         type="file"
-        accept="image/*"
+        accept={ACEPTA_IMAGENES}
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => {

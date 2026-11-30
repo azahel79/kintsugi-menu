@@ -7,13 +7,14 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db, schema as s } from '@/db';
 import { MENU_TAG } from '@/lib/menu';
+import { tipoReal } from '@/lib/tipo-imagen';
 import { cerrarSesion, crearSesion, requireAdmin } from '@/lib/session';
 
 export type Estado = { ok?: boolean; error?: string; mensaje?: string } | null;
 
 // Las fotos llegan ya reducidas desde el navegador (~1 MB); 4 MB es el margen bajo el límite de Vercel (4.5 MB).
 const MAX_IMG = 4 * 1024 * 1024;
-const TIPOS_IMG = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+
 // Hash de relleno: si el correo no existe se compara igual, para no revelar qué correos son válidos.
 const HASH_RELLENO = bcrypt.hashSync('kintsugi-relleno', 10);
 
@@ -116,11 +117,13 @@ export async function subirImagen(fd: FormData): Promise<{ url?: string; error?:
   await requireAdmin();
   const f = fd.get('archivo');
   if (!(f instanceof File) || f.size === 0) return { error: 'No se recibió la imagen.' };
-  if (!TIPOS_IMG.includes(f.type)) return { error: 'Formato no permitido (usa JPG, PNG o WebP).' };
   if (f.size > MAX_IMG) return { error: 'La imagen pesa demasiado (máx. 4 MB).' };
 
-  const data = Buffer.from(await f.arrayBuffer()).toString('base64');
-  const [img] = await db.insert(s.imagenes).values({ mime: f.type, bytes: f.size, data }).returning({ id: s.imagenes.id });
+  const buf = Buffer.from(await f.arrayBuffer());
+  const mime = tipoReal(buf);
+  if (!mime) return { error: 'El archivo no es una imagen válida.' };
+
+  const [img] = await db.insert(s.imagenes).values({ mime, bytes: buf.length, data: buf.toString('base64') }).returning({ id: s.imagenes.id });
   await limpiarHuerfanas();
   return { url: `/media/${img.id}` };
 }
@@ -429,14 +432,16 @@ export async function crearCategoria(_prev: Estado, fd: FormData): Promise<Estad
   if (!sec) return { error: 'Esa pestaña ya no existe.' };
 
   const id = await idUnico(d.data.nombre, async (x) => (await db.select({ id: s.categorias.id }).from(s.categorias).where(eq(s.categorias.id, x))).length > 0);
-  const hermanas = await db.select({ id: s.categorias.id }).from(s.categorias).where(eq(s.categorias.seccionId, sec.id));
+  const hermanas = await db.select({ id: s.categorias.id, estilo: s.categorias.estilo }).from(s.categorias).where(eq(s.categorias.seccionId, sec.id));
+  // En la pestaña de mercancía las categorías nuevas también se ven como anaquel con fotos.
+  const estilo = sec.id === 'mercancia' || hermanas.some((h) => h.estilo === 'tienda') ? 'tienda' : 'lista';
   const [{ m }] = await db.select({ m: max(s.categorias.orden) }).from(s.categorias);
   await db.insert(s.categorias).values({
     id,
     seccionId: sec.id,
     nombre: d.data.nombre,
     mostrarTitulo: true,
-    estilo: 'lista',
+    estilo,
     subMayus: false,
     vertical: '',
     // Alterna el lado del texto vertical respecto a la tarjeta anterior.

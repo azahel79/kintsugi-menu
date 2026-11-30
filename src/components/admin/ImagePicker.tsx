@@ -3,9 +3,13 @@
 import Image from 'next/image';
 import { useRef, useState, useTransition } from 'react';
 import { subirImagen } from '@/lib/actions';
+import { ACEPTA_IMAGENES, revisarArchivo } from '@/lib/validar-imagen';
+
+export { ACEPTA_IMAGENES };
 
 /** Meta de peso por foto: ligera para el celular y siempre bajo el límite de Vercel (4.5 MB). */
 const PESO_META = 900 * 1024;
+
 
 /** Abre la imagen con lo que soporte el navegador (createImageBitmap o <img> en Safari viejo). */
 async function abrir(file: File): Promise<{ img: CanvasImageSource; w: number; h: number; cerrar: () => void }> {
@@ -54,9 +58,19 @@ async function reducir(file: File, maxLado: number): Promise<File> {
 }
 
 export async function subirFoto(file: File, maxLado = 1400) {
-  if (file.type && !file.type.startsWith('image/')) throw new Error('Elige una imagen (foto JPG, PNG, WebP o HEIC).');
+  const sig = await revisarArchivo(file);
+
+  let lista: File;
+  try {
+    lista = await reducir(file, maxLado);
+  } catch {
+    if (sig === 'heic' || /\.hei[cf]$/i.test(file.name)) {
+      throw new Error('Este navegador no puede abrir fotos HEIC de iPhone. Súbela desde el iPhone (Safari) o cámbiala a JPG.');
+    }
+    throw new Error('No se pudo abrir la imagen: puede estar dañada o en un formato que este navegador no lee. Prueba con JPG o PNG.');
+  }
   const fd = new FormData();
-  fd.append('archivo', await reducir(file, maxLado));
+  fd.append('archivo', lista);
   const r = await subirImagen(fd);
   if (r.error || !r.url) throw new Error(r.error ?? 'No se pudo subir la imagen');
   return r.url;
@@ -122,7 +136,7 @@ export function ImagePicker({
       <input
         ref={input}
         type="file"
-        accept="image/*"
+        accept={ACEPTA_IMAGENES}
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => {

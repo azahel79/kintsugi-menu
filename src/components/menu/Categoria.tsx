@@ -116,6 +116,54 @@ function Fila({ p, cat, ultima }: { p: MenuProducto; cat: Categoria; ultima: boo
 }
 
 /**
+ * Mercancía (estilo 'tienda'): cuadrícula de productos empaquetados con foto,
+ * como el anaquel de un konbini, con la etiqueta de precio colgando.
+ */
+function Anaquel({ items, cat }: { items: MenuProducto[]; cat: Categoria }) {
+  return (
+    <ListaCascada className="grid grid-cols-2 gap-gutter-sm">
+      {items.map((p) => (
+        <Link
+          key={p.id}
+          href={`/platillo/${p.id}`}
+          prefetch={false}
+          className={`group relative flex flex-col h-full rounded-md bg-washi border border-ink-black/25 shadow-[0_4px_10px_-6px_rgba(20,20,20,.5)] overflow-hidden active:scale-[.98] transition-transform ${p.disponible ? '' : 'opacity-70'}`}
+        >
+          <div className="relative aspect-[3/4] bg-tinta overflow-hidden border-b-2 border-kintsugi-gold">
+            {p.img ? (
+              <Image src={p.img} alt={p.nombre} fill sizes="(max-width: 448px) 46vw, 200px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+            ) : (
+              <div className="absolute inset-0 bg-sumi flex items-center justify-center">
+                <span className="w-16 h-16 rounded-full bg-washi/90 border-2 border-kintsugi-gold flex items-center justify-center text-primary font-brush text-[36px]" aria-hidden="true">
+                  {cat.kanji}
+                </span>
+              </div>
+            )}
+            {/* Etiqueta de precio colgando del anaquel */}
+            <span className="absolute top-0 right-2 flex flex-col items-center">
+              <span className="w-px h-2 bg-kintsugi-gold" aria-hidden="true" />
+              <PrecioSello
+                className={`px-1.5 py-0.5 rounded-sm border border-kintsugi-gold font-price text-[15px] leading-tight tabular-nums shadow-md ${p.disponible ? 'bg-primary text-on-primary' : 'bg-smoke-gray text-washi line-through'}`}
+              >
+                {dinero(p.precio)}
+              </PrecioSello>
+            </span>
+            {!p.disponible && (
+              <span className="absolute inset-x-0 bottom-0 py-0.5 bg-ink-black/80 text-center font-label text-label-sm text-washi">Agotado hoy</span>
+            )}
+          </div>
+          <div className="flex flex-col gap-0.5 p-gutter-xs flex-1">
+            {p.jp && <span lang="ja" className="font-jp text-[11px] font-bold text-primary leading-none truncate">{p.jp}</span>}
+            <h3 className="font-headline text-body-md leading-tight uppercase text-ink-black text-balance">{p.nombre}</h3>
+            {p.sub && <span className="mt-auto font-body text-body-sm text-smoke-gray">{p.sub}</span>}
+          </div>
+        </Link>
+      ))}
+    </ListaCascada>
+  );
+}
+
+/**
  * Texto vertical decorativo. El tamaño depende de cuántos caracteres tiene y de qué
  * tan alta es la tarjeta (cuántos platillos), para que nunca se salga de ella.
  */
@@ -215,9 +263,13 @@ export function CategoriaCard({ cat, menu, indice }: { cat: Categoria; menu: Men
       )}
       {/* Sushi: 1) Arma tu sushi  2) los rollos  3) los ingredientes */}
       {cat.armable && <PasosSushi sushi={menu.sushi} />}
-      <div className="flex items-stretch gap-gutter-sm">
-        {cat.lado === 'izq' ? <><Vertical cat={cat} filas={items.length} />{lista}</> : <>{lista}<Vertical cat={cat} filas={items.length} /></>}
-      </div>
+      {cat.estilo === 'tienda' ? (
+        <Anaquel items={items} cat={cat} />
+      ) : (
+        <div className="flex items-stretch gap-gutter-sm">
+          {cat.lado === 'izq' ? <><Vertical cat={cat} filas={items.length} />{lista}</> : <>{lista}<Vertical cat={cat} filas={items.length} /></>}
+        </div>
+      )}
       {cat.armable && <IngredientesSushi sushi={menu.sushi} />}
     </Makimono>
   );

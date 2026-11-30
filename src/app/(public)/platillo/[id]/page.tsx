@@ -45,6 +45,7 @@ async function Platillo({ params }: Pick<PageProps<'/platillo/[id]'>, 'params'>)
   const cat = menu.categorias.find((c) => c.id === p.categoriaId);
   const seccion = menu.secciones.find((s) => s.id === cat?.seccionId) ?? menu.secciones[0];
   const especial = p.etiquetas.includes('Especialidad');
+  const tienda = cat?.estilo === 'tienda';
   const promo = promoDe(menu, p.id);
   const volver = `/menu/${seccion?.id ?? ''}#${cat?.id ?? ''}`;
 
@@ -76,8 +77,14 @@ async function Platillo({ params }: Pick<PageProps<'/platillo/[id]'>, 'params'>)
         </div>
 
         <div className="px-page-margin">
-          <div className="relative h-60 rounded-lg overflow-hidden border-2 border-kintsugi-gold bg-tinta">
-            {p.img ? (
+          <div className={`relative ${tienda ? 'h-80' : 'h-60'} rounded-lg overflow-hidden border-2 border-kintsugi-gold bg-tinta`}>
+            {p.img && tienda ? (
+              // Mercancía: el producto completo (foto vertical) sobre la misma foto desenfocada
+              <>
+                <Image src={p.img} alt="" fill sizes="(max-width: 448px) 92vw, 416px" className="object-cover scale-110 blur-xl opacity-70" aria-hidden="true" />
+                <Image src={p.img} alt={p.nombre} fill sizes="(max-width: 448px) 92vw, 416px" className="object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,.55)]" priority />
+              </>
+            ) : p.img ? (
               <Image src={p.img} alt={p.nombre} fill sizes="(max-width: 448px) 92vw, 416px" className="object-cover" priority />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
