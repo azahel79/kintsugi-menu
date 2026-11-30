@@ -128,7 +128,7 @@ async function main() {
       bienvenidaTitulo: '¡Bienvenido a Kintsugi!',
       bienvenidaTexto: 'Ramen artesanal, sushi armado a tu gusto, entradas y bebidas tradicionales.',
       horario: 'Lunes a Viernes 14:00 a 20:00 h · Sábados y Domingos 15:00 a 22:00 h',
-      direccion: 'Centro, Banderilla, Veracruz',
+      direccion: 'Juárez 64, Banderilla centro, Ver.',
       zona: 'Centro, Banderilla',
       whatsapp: '228 284 7712',
       facebook: 'https://www.facebook.com/profile.php?id=61589279373771',
