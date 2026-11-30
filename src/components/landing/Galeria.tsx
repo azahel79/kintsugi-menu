@@ -3,14 +3,15 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CON_MOVIMIENTO, gsap, useGSAP } from './gsap';
+import { ESCRITORIO, gsap, useGSAP } from './gsap';
 
 export type Foto = { src: string; alt: string; pie: string; jp: string; alto: 'alta' | 'ancha' };
 
 /**
  * Galería del local en carrusel horizontal fijo: la sección se queda clavada y las fotos
  * (marco de papel washi, como polaroid) avanzan con el scroll sobre un sol rojo.
- * Al tocar una foto se abre en grande. Con "reducir movimiento" es un carrusel normal con el dedo.
+ * Al tocar una foto se abre en grande. En celular (y con "reducir movimiento") es un carrusel
+ * normal con el dedo: clavar la pantalla y mover 10 fotos con el scroll era lo más pesado del teléfono.
  */
 export function Galeria({ fotos }: { fotos: Foto[] }) {
   const seccion = useRef<HTMLElement>(null);
@@ -20,7 +21,7 @@ export function Galeria({ fotos }: { fotos: Foto[] }) {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(CON_MOVIMIENTO, () => {
+      mm.add(ESCRITORIO, () => {
         const p = pista.current!;
         gsap.set(p.parentElement, { overflowX: 'visible' });
         const distancia = () => p.scrollWidth - window.innerWidth;
@@ -68,7 +69,7 @@ export function Galeria({ fotos }: { fotos: Foto[] }) {
   return (
     <section ref={seccion} id="galeria" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-ink-black text-washi flex flex-col justify-center scroll-mt-16">
       <div aria-hidden="true" className="absolute inset-0 bg-seigaiha opacity-30" />
-      <div aria-hidden="true" className="gal-sol absolute right-[-10vw] top-1/2 -translate-y-1/2 w-[70vmin] h-[70vmin] rounded-full bg-primary/85 blur-[2px]" />
+      <div aria-hidden="true" className="gal-sol absolute right-[-10vw] top-1/2 -translate-y-1/2 w-[70vmin] h-[70vmin] rounded-full bg-primary/85" />
       <span aria-hidden="true" lang="ja" className="absolute left-4 bottom-4 font-brush text-[22vmin] leading-none text-washi/[.06] select-none">空間</span>
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 mb-6 md:mb-8 flex items-end justify-between gap-4">
@@ -81,6 +82,9 @@ export function Galeria({ fotos }: { fotos: Foto[] }) {
         </div>
         <span className="hidden md:flex items-center gap-2 font-label text-label-sm text-washi/60">
           Sigue bajando <span className="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
+        </span>
+        <span className="md:hidden flex items-center gap-1 font-label text-label-sm text-washi/70">
+          Desliza <span className="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
         </span>
       </div>
 

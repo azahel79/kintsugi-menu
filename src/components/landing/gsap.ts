@@ -33,3 +33,7 @@ export function alListo(cb: () => void) {
 
 export const SIN_MOVIMIENTO = '(prefers-reduced-motion: reduce)';
 export const CON_MOVIMIENTO = '(prefers-reduced-motion: no-preference)';
+/** Pantallas grandes con animaciones: aquí van los efectos caros (sección fija, filtros). */
+export const ESCRITORIO = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
+/** Celular: animaciones ligeras (solo transform y opacidad). */
+export const MOVIL = '(max-width: 767px)';

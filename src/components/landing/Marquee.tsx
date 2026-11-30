@@ -49,7 +49,13 @@ export function Marquee({
           gsap.fromTo(f, { xPercent: i ? -50 : 0 }, { xPercent: i ? 0 : -50, duration: 38, ease: 'none', repeat: -1 }),
         );
         let freno: gsap.core.Tween | null = null;
+        // Solo corren mientras la cinta está en pantalla (son 5: fuera de vista no gastan nada).
+        tls.forEach((t) => t.pause());
         ScrollTrigger.create({
+          trigger: ref.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          onToggle: (self) => tls.forEach((t) => (self.isActive ? t.play() : t.pause())),
           onUpdate: (self) => {
             const v = Math.min(Math.abs(self.getVelocity()) / 220, 6);
             tls.forEach((t) => t.timeScale(1 + v));

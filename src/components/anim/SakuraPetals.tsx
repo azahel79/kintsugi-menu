@@ -13,7 +13,8 @@ const COLORES = ['#f4b6c2', '#eea3b3', '#f7c9d2', '#e58b9d'];
 function iniciar(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, cantidad: number) {
 
   let w = 0, h = 0, raf = 0, last = performance.now();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // En celular: resolución 1.5x basta para pétalos de 5-10 px y cuesta casi la mitad de pintar.
+  const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
 
   const resize = () => {
     w = canvas.clientWidth; h = canvas.clientHeight;
@@ -104,7 +105,8 @@ export function SakuraPetals({ cantidad = 14, className = '' }: { cantidad?: num
 
     // Arranca hasta que la página ya cargó: no compite con el primer pintado.
     let detener = () => {};
-    const arranque = setTimeout(() => { detener = iniciar(canvas, ctx, cantidad); }, 1500);
+    const n = window.innerWidth < 768 ? Math.ceil(cantidad * 0.4) : cantidad; // menos pétalos en pantallas chicas
+    const arranque = setTimeout(() => { detener = iniciar(canvas, ctx, n); }, 1500);
     return () => { clearTimeout(arranque); detener(); };
   }, [cantidad]);
 

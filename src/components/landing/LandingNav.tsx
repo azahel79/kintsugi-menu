@@ -32,7 +32,7 @@ export function LandingNav() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-[60] bg-ink-black/90 backdrop-blur-md border-b border-kintsugi-gold/40 transition-transform duration-500 ease-[cubic-bezier(.2,0,0,1)] ${
+        className={`fixed inset-x-0 top-0 z-[60] bg-ink-black/95 md:bg-ink-black/90 md:backdrop-blur-md border-b border-kintsugi-gold/40 transition-transform duration-500 ease-[cubic-bezier(.2,0,0,1)] ${
           abajo || abierto ? 'translate-y-0' : '-translate-y-[110%]'
         }`}
       >

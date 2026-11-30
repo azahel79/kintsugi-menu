@@ -184,6 +184,14 @@
   100% { transform: translateY(200%); }
 }
 
+/* Landing: la captura del menú baja y sube dentro del celular dibujado.
+   La captura mide 2056 px y la ventana 844 (mismo ancho): bajar 1 - 844/2056 = 58.9 %. */
+@keyframes recorrer-menu {
+  0%, 8% { transform: translateY(0); }
+  48%, 58% { transform: translateY(-58.9%); }
+  95%, 100% { transform: translateY(0); }
+}
+
 /* Landing: tarjetas de la tiendita que aparecen al desplegar. */
 @keyframes subir {
   from { opacity: 0; transform: translateY(28px); }

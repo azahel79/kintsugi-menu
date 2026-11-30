@@ -1,6 +1,6 @@
 'use client';
 
-import { alListo, CON_MOVIMIENTO, gsap, ScrollTrigger, SplitText, useGSAP } from './gsap';
+import { alListo, CON_MOVIMIENTO, gsap, MOVIL, ScrollTrigger, SplitText, useGSAP } from './gsap';
 
 /**
  * Motor de animaciones de la landing. Las secciones solo marcan atributos:
@@ -28,6 +28,8 @@ export function Animaciones() {
 
     mm.add(CON_MOVIMIENTO, (ctx) => {
       const q = <T extends Element = HTMLElement>(s: string) => gsap.utils.toArray<T>(s);
+      // En celular los filtros (blur, brightness) se repintan en cada cuadro: solo transform y opacidad.
+      const movil = window.matchMedia(MOVIL).matches;
 
       /* ---------- Portada ---------- */
       const titulo = document.querySelector<HTMLElement>('[data-hero-titulo]');
@@ -39,8 +41,8 @@ export function Animaciones() {
       const fondo = q('[data-hero-bg]');
       gsap.set(items, { autoAlpha: 0, y: 30 });
       if (letrasHero) gsap.set(letrasHero.chars, { autoAlpha: 0, yPercent: -120, rotate: (i) => (i % 2 ? 14 : -14) });
-      if (palabrasHero) gsap.set(palabrasHero.words, { autoAlpha: 0, y: 14, filter: 'blur(6px)' });
-      gsap.set(fondo, { scale: 1.3, filter: 'brightness(.3) saturate(.6)' });
+      if (palabrasHero) gsap.set(palabrasHero.words, movil ? { autoAlpha: 0, y: 14 } : { autoAlpha: 0, y: 14, filter: 'blur(6px)' });
+      gsap.set(fondo, movil ? { scale: 1.15, autoAlpha: 0 } : { scale: 1.3, filter: 'brightness(.3) saturate(.6)' });
       // Sello colgante, kanji gigantes y el plato del panda.
       const sello = q('[data-hero-tab]');
       const kanji = q('[data-hero-kanji]');
@@ -52,14 +54,14 @@ export function Animaciones() {
       // ctx.add: la intro queda registrada en el contexto (se limpia al salir de la página).
       const intro = () => ctx.add(() => {
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        tl.to(fondo, { scale: 1, filter: 'brightness(1) saturate(1)', duration: 2.2, ease: 'power2.out' }, 0);
+        tl.to(fondo, movil ? { scale: 1, autoAlpha: 1, duration: 1.4, ease: 'power2.out' } : { scale: 1, filter: 'brightness(1) saturate(1)', duration: 2.2, ease: 'power2.out' }, 0);
         tl.to(plato, { scale: 1, rotate: 0, autoAlpha: 1, duration: 1.5, ease: 'back.out(1.5)' }, 0.1);
         tl.to(sello, { yPercent: 0, duration: 1.1, ease: 'back.out(1.8)' }, 0.35);
         // cada kanji se "pinta" de arriba abajo, como trazo de pincel
         tl.to(kanji, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, autoAlpha: 1, duration: 0.9, ease: 'power2.inOut', stagger: 0.16 }, 0.45);
         if (letrasHero) tl.to(letrasHero.chars, { autoAlpha: 1, yPercent: 0, rotate: 0, duration: 0.9, ease: 'back.out(2)', stagger: 0.06 }, 0.2);
         tl.to(items, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.12 }, 0.55);
-        if (palabrasHero) tl.to(palabrasHero.words, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.6, stagger: 0.035 }, 0.9);
+        if (palabrasHero) tl.to(palabrasHero.words, movil ? { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.03 } : { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.6, stagger: 0.035 }, 0.9);
       });
       const quitar = alListo(intro);
 
@@ -222,11 +224,16 @@ export function Animaciones() {
 
     // Recalcular posiciones: las secciones fijas (galería) se montan después que este motor,
     // y las fotos/fuentes al cargar cambian alturas. Sin esto, lo de abajo arrancaría ya terminado.
+    // Cada recálculo mide toda la página (caro en celular): los avisos que llegan juntos se agrupan en uno.
+    let pronto = 0;
     const refrescar = () => {
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
+      window.clearTimeout(pronto);
+      pronto = window.setTimeout(() => {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      }, 150);
     };
-    const pronto = window.setTimeout(refrescar, 120);
+    refrescar();
     window.addEventListener('load', refrescar);
     document.fonts?.ready.then(refrescar);
     return () => {

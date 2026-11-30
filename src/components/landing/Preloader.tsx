@@ -33,13 +33,14 @@ export function Preloader() {
           setFuera(true);
         },
       });
-      tl.from('.pl-sello', { scale: 2.6, rotate: -25, autoAlpha: 0, duration: 0.55, ease: 'back.out(2.2)' })
-        .from('.pl-linea', { scaleX: 0, duration: 0.5, ease: 'power3.out' }, '-=0.1')
-        .from('.pl-texto', { autoAlpha: 0, y: 12, duration: 0.4 }, '<')
-        .to('.pl-centro', { autoAlpha: 0, scale: 0.85, duration: 0.35, ease: 'power2.in' }, '+=0.35')
-        .to('.pl-izq', { xPercent: -105, skewY: -3, duration: 0.85, ease: 'power3.inOut' }, '<0.1')
-        .to('.pl-der', { xPercent: 105, skewY: 3, duration: 0.85, ease: 'power3.inOut' }, '<')
-        .add(marcarListo, '<0.15');
+      // Corto a propósito (~1.4 s): en celular un telón largo se siente como página lenta.
+      tl.from('.pl-sello', { scale: 2.4, rotate: -25, autoAlpha: 0, duration: 0.4, ease: 'back.out(2.2)' })
+        .from('.pl-linea', { scaleX: 0, duration: 0.35, ease: 'power3.out' }, '-=0.15')
+        .from('.pl-texto', { autoAlpha: 0, y: 12, duration: 0.3 }, '<')
+        .to('.pl-centro', { autoAlpha: 0, scale: 0.85, duration: 0.25, ease: 'power2.in' }, '+=0.15')
+        .to('.pl-izq', { xPercent: -105, skewY: -3, duration: 0.6, ease: 'power3.inOut' }, '<0.05')
+        .to('.pl-der', { xPercent: 105, skewY: 3, duration: 0.6, ease: 'power3.inOut' }, '<')
+        .add(marcarListo, '<0.1');
     },
     { scope: ref },
   );
@@ -47,7 +48,7 @@ export function Preloader() {
   if (fuera) return null;
 
   return (
-    <div ref={ref} aria-hidden="true" className="fixed inset-0 z-[100] flex overflow-hidden animate-[ocultar_0s_4s_forwards]">
+    <div ref={ref} aria-hidden="true" className="fixed inset-0 z-[100] flex overflow-hidden animate-[ocultar_0s_3s_forwards]">
       <div className="pl-izq relative h-full w-1/2 bg-noren border-r border-black/30" />
       <div className="pl-der relative h-full w-1/2 bg-noren border-l border-black/30" />
       <div className="pl-centro absolute inset-0 flex flex-col items-center justify-center gap-5">
