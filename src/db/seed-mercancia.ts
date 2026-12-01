@@ -15,18 +15,19 @@ import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { neon } from '@neondatabase/serverless';
-import { max } from 'drizzle-orm';
+import { and, eq, isNull, max } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-http';
 import * as s from './schema';
 
 const db = drizzle(neon(process.env.DATABASE_URL!), { schema: s });
 
-const SECCION = { id: 'mercancia', nombre: 'Mercancía', jp: '売店', fondo: null, orden: 3 };
+const SECCION = { id: 'mercancia', nombre: 'Dulcería Kintsugi', jp: '駄菓子屋', fondo: null, orden: 3 };
 
 const categorias = [
   { id: 'm-gomitas', nombre: 'Gomitas', vertical: 'グミ', kanji: '飴', nota: 'Gomitas suaves de fruta y gomitas pelables, para llevar o para el postre.' },
   { id: 'm-galletas', nombre: 'Pocky y galletas', vertical: 'お菓子', kanji: '菓', nota: 'Bastones de galleta crujiente con cobertura y galletas de la fortuna.' },
   { id: 'm-noodles', nombre: 'Ramen instantáneo', vertical: 'ラーメン', kanji: '麺', nota: 'Noodles coreanos para preparar en casa. ¡Ojo con el picante!' },
+  { id: 'm-salsas', nombre: 'Salsas picantes', vertical: '辛口ソース', kanji: '辛', nota: 'Salsas coreanas Buldak para acompañar tus platillos, con distintos niveles de picante.' },
   { id: 'm-sodas', nombre: 'Ramune, sodas y sake', vertical: 'ラムネ', kanji: '泡', nota: 'Bebidas gasificadas de Japón y Corea, y sake japonés.' },
   { id: 'm-frutales', nombre: 'Kokozo y leches', vertical: '果汁', kanji: '飲', nota: 'Bebidas con trocitos de coco y leches de fruta estilo Calpis.' },
 ];
@@ -52,7 +53,10 @@ const productos: P[] = [
   p('m-pelable-uva', 'm-gomitas', 'Gomitas pelables uva', 'むけるグミ', 55, '65 g', pelable('uva')),
   p('m-pelable-durazno', 'm-gomitas', 'Gomitas pelables durazno', 'むけるグミ', 55, '65 g', pelable('durazno')),
   p('m-pelable-maracuya', 'm-gomitas', 'Gomitas pelables maracuyá', 'むけるグミ', 55, '65 g', pelable('maracuyá') + ' Con semillas de chía.'),
+  p('m-dragonball-beans-100', 'm-gomitas', 'Caramelos suaves Jelly Beans Dragon Ball Z 100gr', '仙豆', 65, '100 g', 'Caramelos suaves Jelly Beans Dragon Ball Z. Bolsa de 100 g.'),
+  p('m-dragonball-beans-57', 'm-gomitas', 'Caramelos suaves Jelly Beans Dragon Ball Z 57gr', '仙豆', 45, '57 g', 'Caramelos suaves Jelly Beans Dragon Ball Z. Bolsa de 57 g.'),
 
+  p('m-pocky-galleta-70', 'm-galletas', 'Bastones de galleta crujiente, cobertura sabor Galleta 70gr', 'ポッキー', 55, '70 g', pocky('galleta', 70)),
   p('m-pocky-platano', 'm-galletas', 'Pocky plátano', 'ポッキー', 55, '70 g', pocky('plátano', 70)),
   p('m-pocky-durazno', 'm-galletas', 'Pocky durazno', 'ポッキー', 50, '55 g', pocky('durazno', 55), false),
   p('m-pocky-chocolate-50', 'm-galletas', 'Pocky doble chocolate', 'ポッキー', 45, '50 g', pocky('doble chocolate', 50)),
@@ -69,7 +73,14 @@ const productos: P[] = [
   p('m-buldak-picante', 'm-noodles', 'Noodles coreanos picante', 'プルダック', 75, 'Picante original', buldak('pollo picante')),
   p('m-buldak-carbonara', 'm-noodles', 'Noodles coreanos carbonara', 'プルダック', 80, 'Carbonara picante', buldak('carbonara con un toque picante')),
 
+  p('m-salsa-buldak-picante', 'm-salsas', 'Salsa Buldak Picante', 'ブルダック', 100, '200 g', 'Salsa coreana Buldak sabor original, picante. Botella de 200 g.'),
+  p('m-salsa-buldak-doble-picante', 'm-salsas', 'Salsa Buldak doble Picante', 'ブルダック', 110, '200 g', 'Salsa coreana Buldak doble picante. Botella de 200 g.'),
+  p('m-salsa-buldak-carbonara', 'm-salsas', 'Salsa Buldak Carbonara', 'ブルダック', 110, '200 g', 'Salsa coreana Buldak sabor carbonara. Botella de 200 g.'),
+
   p('m-ramune-moras', 'm-sodas', 'Ramune moras', 'ラムネ', 65, '200 ml', ramune('moras')),
+  p('m-soda-uva-verde', 'm-sodas', 'Bebida gasificada sabor Uva verde', 'ソーダ', 55, '350 ml', 'Bebida gasificada sabor uva verde. Lata individual.'),
+  p('m-ramune-uva', 'm-sodas', 'Bebida Gasificada Ramune sabor Uva', 'ラムネ', 65, '200 ml', ramune('uva')),
+  p('m-ramune-pina', 'm-sodas', 'Bebida Gasificada Ramune sabor Piña', 'ラムネ', 65, '200 ml', ramune('piña')),
   p('m-ramune-melon', 'm-sodas', 'Ramune melón', 'ラムネ', 65, '200 ml', ramune('melón')),
   p('m-ramune-limon', 'm-sodas', 'Ramune limón', 'ラムネ', 65, '200 ml', ramune('limón (original)')),
   p('m-ramune-fresa', 'm-sodas', 'Ramune fresa', 'ラムネ', 65, '200 ml', ramune('fresa')),
@@ -79,6 +90,7 @@ const productos: P[] = [
 
   p('m-kokozo-melon', 'm-frutales', 'Kokozo melón', 'ナタデココ', 45, '320 ml', kokozo('melón')),
   p('m-kokozo-pina', 'm-frutales', 'Kokozo piña', 'ナタデココ', 45, '320 ml', kokozo('piña')),
+  p('m-kokozo-fresa', 'm-frutales', 'Bebida Kokozo sabor Fresa', 'ナタデココ', 45, '320 ml', kokozo('fresa')),
   p('m-kokozo-coco', 'm-frutales', 'Kokozo coco', 'ナタデココ', 45, '320 ml', kokozo('coco')),
   p('m-kokozo-lichi', 'm-frutales', 'Kokozo lichi', 'ナタデココ', 45, '320 ml', kokozo('lichi')),
   p('m-leche-mango', 'm-frutales', 'Leche de mango', 'マンゴー牛乳', 85, '520 g', leche('mango')),
@@ -139,6 +151,15 @@ async function main() {
     )
     .onConflictDoNothing()
     .returning({ id: s.productos.id });
+
+  // Si después se agrega la foto de un producto ya insertado, enlázala solo si aún no
+  // tiene imagen (respeta cualquier foto que el dueño haya cambiado en el panel).
+  for (const x of fotos) {
+    await db
+      .update(s.productos)
+      .set({ img: `/media/${uuidDe(x.id)}` })
+      .where(and(eq(s.productos.id, x.id), isNull(s.productos.img)));
+  }
 
   console.log(`Mercancía: ${r.length} productos nuevos (de ${productos.length}), ${fotos.length} fotos, ${categorias.length} categorías.`);
   console.log('Recuerda: el menú en caché se refresca al guardar cualquier cosa en el panel (o en máximo 1 día).');

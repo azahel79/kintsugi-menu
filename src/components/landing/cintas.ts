@@ -14,7 +14,7 @@ export const CINTAS = {
     abajo: ['携帯で', 'EN TU CELULAR', 'QRコード', 'ESCANEA EL QR', 'ご注文', 'PÍDELO AL MESERO', 'いただきます', 'BUEN PROVECHO'],
   },
   tienda: {
-    arriba: ['売店', 'LA TIENDITA', 'ラムネ', 'RAMUNE', 'ポッキー', 'POCKY', 'グミ', 'GOMITAS', '日本酒', 'SAKE'],
+    arriba: ['駄菓子屋', 'DULCERÍA KINTSUGI', 'ラムネ', 'RAMUNE', 'ポッキー', 'POCKY', 'グミ', 'GOMITAS', '日本酒', 'SAKE'],
     abajo: ['駄菓子', 'DULCES DE ASIA', 'お土産', 'PARA LLEVAR', '輸入品', 'DE IMPORTACIÓN', 'おやつ', 'PARA EL ANTOJO'],
   },
   celebra: {

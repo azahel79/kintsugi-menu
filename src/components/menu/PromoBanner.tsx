@@ -5,10 +5,15 @@ import { ZoomScroll } from '@/components/anim/Scroll';
 import type { MenuPromo } from '@/lib/menu';
 
 /** Promoción vigente: cartel con brillo dorado que cruza cada pocos segundos. */
-export function PromoBanner({ promo, nombres }: { promo: MenuPromo; nombres: string[] }) {
+export function PromoBanner({ promo, nombres, llenar = false }: { promo: MenuPromo; nombres: string[]; llenar?: boolean }) {
+  // llenar: dentro del carrusel todas las promos toman el alto de la más alta.
   return (
-    <Makimono as="div" className="relative z-10 rounded-lg border-2 border-ink-black/70 bg-washi/75 backdrop-blur-[3px] overflow-hidden">
-      <section aria-label="Promoción vigente" className="flex items-stretch">
+    <Makimono
+      as="div"
+      claseExterna={llenar ? 'flex flex-col' : ''}
+      className={`relative z-10 rounded-lg border-2 border-ink-black/70 bg-washi/75 backdrop-blur-[3px] overflow-hidden ${llenar ? 'flex-1 flex flex-col' : ''}`}
+    >
+      <section aria-label="Promoción vigente" className={`flex items-stretch ${llenar ? 'flex-1' : ''}`}>
         {promo.img && (
           <div className="relative w-28 shrink-0 border-r-2 border-kintsugi-gold">
             <ZoomScroll className="absolute inset-0">

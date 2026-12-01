@@ -7,7 +7,7 @@ const ENLACES = [
   ['#barra', 'La barra', '厨房'],
   ['#platillos', 'Platillos', '料理'],
   ['#galeria', 'Galería', '空間'],
-  ['#tienda', 'Tienda', '売店'],
+  ['#tienda', 'Dulcería', '駄菓子'],
   ['#celebra', 'Celebra', '祝'],
   ['#visitanos', 'Visítanos', '場所'],
 ] as const;

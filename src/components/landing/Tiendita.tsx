@@ -14,7 +14,7 @@ const SERIF = "[font-family:Georgia,'Times_New_Roman',serif]";
 /**
  * "La tiendita": foto oscura del local de fondo, título serif grande y una fila de
  * tarjetas con la foto del producto saliendo por arriba (la segunda va en dorado).
- * Todo sale de la base de datos (pestaña Mercancía del menú).
+ * Todo sale de la base de datos (pestaña "Dulcería Kintsugi" del menú, id 'mercancia').
  */
 export function Tiendita({ t }: { t: DatosTienda }) {
   return (
@@ -30,6 +30,11 @@ export function Tiendita({ t }: { t: DatosTienda }) {
 
       <div className="relative mx-auto max-w-6xl px-5">
         <header className="flex flex-col items-center text-center">
+          <p data-r className="mb-5 inline-flex items-center gap-3 px-5 py-2 rounded-full border border-kintsugi-gold/70 bg-ink-black/55 font-label text-label-lg font-bold uppercase tracking-[0.18em] text-gold-light shadow-[0_10px_30px_-12px_rgba(0,0,0,.9)]">
+            <span lang="ja" className="tracking-normal text-washi">駄菓子屋</span>
+            <span aria-hidden="true" className="w-1 h-1 rounded-full bg-kintsugi-gold" />
+            Dulcería Kintsugi
+          </p>
           <h2 data-split="palabras" className={`${SERIF} max-w-3xl text-[clamp(2.3rem,6vw,4.4rem)] leading-[1.05] font-normal text-washi [text-shadow:0_4px_18px_rgba(0,0,0,.7)]`}>
             Llévate un antojo de Asia a casa
           </h2>

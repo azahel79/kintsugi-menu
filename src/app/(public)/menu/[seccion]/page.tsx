@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CategoriaCard } from '@/components/menu/Categoria';
 import { FondoSeccion, MenuFooter, MenuHeader } from '@/components/menu/Chrome';
+import { CarruselPromos } from '@/components/menu/CarruselPromos';
 import { PromoBanner } from '@/components/menu/PromoBanner';
 import { getMenu, seccionDe } from '@/lib/menu';
 
@@ -44,19 +45,18 @@ async function Seccion({ params }: Pick<PageProps<'/menu/[seccion]'>, 'params'>)
 
   const categorias = menu.categorias.filter((c) => c.seccionId === s.id);
   const promos = menu.promos.filter((p) => p.portada && p.productos.some((id) => seccionDe(menu, id) === s.id));
+  const nombresDe = (ids: string[]) => ids.map((id) => menu.productos.find((x) => x.id === id)?.nombre).filter((x): x is string => !!x);
 
   return (
     <div className="relative min-h-dvh max-w-md mx-auto bg-light-surface flex flex-col overflow-x-clip">
       <MenuHeader menu={menu} activa={s.id} />
       <main className="relative z-10 flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg overflow-clip">
         <FondoSeccion src={s.fondo} />
-        {promos.map((p) => (
-          <PromoBanner
-            key={p.id}
-            promo={p}
-            nombres={p.productos.map((id) => menu.productos.find((x) => x.id === id)?.nombre).filter((x): x is string => !!x)}
-          />
-        ))}
+        {/* Una promo: cartel normal. Dos o más: carrusel (apiladas empujaban el menú hacia abajo). */}
+        {promos.length === 1 && <PromoBanner promo={promos[0]} nombres={nombresDe(promos[0].productos)} />}
+        {promos.length > 1 && (
+          <CarruselPromos slides={promos.map((p) => <PromoBanner key={p.id} promo={p} nombres={nombresDe(p.productos)} llenar />)} />
+        )}
         {categorias.map((c, i) => (
           <CategoriaCard key={c.id} cat={c} menu={menu} indice={i} />
         ))}

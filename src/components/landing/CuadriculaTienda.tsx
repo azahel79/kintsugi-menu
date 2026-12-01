@@ -80,7 +80,7 @@ export function CuadriculaTienda({ productos, href }: { productos: ProductoTiend
             data-magnetic
             className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-kintsugi-gold text-ink-black font-label text-label-lg font-bold shadow-[0_14px_30px_-12px_rgba(0,0,0,.8)] hover:bg-gold-light transition-colors cursor-pointer"
           >
-            {abierto ? 'Ver menos' : 'Ver toda la mercancía'}
+            {abierto ? 'Ver menos' : 'Ver toda la dulcería'}
             {!abierto && <span className="px-2 py-0.5 rounded-full bg-ink-black text-gold-light text-label-sm tabular-nums">+{resto}</span>}
             <span className={`material-symbols-outlined text-title-md transition-transform duration-300 ${abierto ? 'rotate-180' : ''}`} aria-hidden="true">
               expand_more

@@ -51,12 +51,12 @@ const pergamino = {
  * La visibilidad se detecta en un contenedor sin recorte: Chrome mide el
  * clip-path del propio elemento y una tarjeta "enrollada" nunca contaría como visible.
  */
-export function Makimono({ children, className = '', delay = 0, as = 'section', id }: { children: ReactNode; className?: string; delay?: number; as?: 'section' | 'div'; id?: string }) {
+export function Makimono({ children, className = '', claseExterna = '', delay = 0, as = 'section', id }: { children: ReactNode; className?: string; claseExterna?: string; delay?: number; as?: 'section' | 'div'; id?: string }) {
   const reduce = useReducedMotion();
   const Comp = as === 'div' ? m.div : m.section;
   return (
     <m.div
-      className="relative z-10 scroll-mt-32"
+      className={`relative z-10 scroll-mt-32 ${claseExterna}`}
       id={id}
       initial={reduce ? false : 'cerrado'}
       whileInView="abierto"
