@@ -452,7 +452,7 @@ export function Landing({ d }: { d: DatosLanding }) {
                   titulo: 'La barra',
                   img: F('barra-cocina'),
                   alt: 'La barra de Kintsugi con salsas, palillos, pitaya y el póster del panda al fondo',
-                  texto: 'Aquí nace cada tazón. El caldo se cuece despacio desde temprano, los fideos se sirven al momento y cada plato sale con su toque de la casa.',
+                  texto: 'Aquí nace cada tazón. En Kintsugi creemos que un buen ramen comienza mucho antes de llegar a tu mesa. Por eso, nuestro caldo se prepara a fuego lento, permitiendo que cada ingrediente libere su esencia y aporte profundidad a cada cucharada. Los fideos se sirven al momento y cada plato sale con su toque de la casa.',
                 },
                 {
                   n: '二',
