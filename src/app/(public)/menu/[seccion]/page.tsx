@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CategoriaCard } from '@/components/menu/Categoria';
-import { FondoSeccion, MenuFooter, MenuHeader } from '@/components/menu/Chrome';
+import { AnuncioPagina, FondoSeccion, MenuFooter, MenuHeader } from '@/components/menu/Chrome';
 import { CarruselPromos } from '@/components/menu/CarruselPromos';
 import { PromoBanner } from '@/components/menu/PromoBanner';
 import { getMenu, seccionDe } from '@/lib/menu';
@@ -65,6 +65,7 @@ async function Seccion({ params }: Pick<PageProps<'/menu/[seccion]'>, 'params'>)
             Pronto agregaremos platillos en esta sección.
           </p>
         )}
+        <AnuncioPagina />
       </main>
       <MenuFooter menu={menu} />
     </div>

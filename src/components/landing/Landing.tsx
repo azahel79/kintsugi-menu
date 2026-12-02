@@ -5,6 +5,7 @@ import { SakuraPetals } from '@/components/anim/SakuraPetals';
 import { LogoFacebook, LogoInstagram, LogoTikTok, LogoWhatsApp } from '@/components/menu/LogosRedes';
 import { Animaciones } from './Animaciones';
 import { Cursor } from './Cursor';
+import { Equipo } from './Equipo';
 import { Galeria, type Foto } from './Galeria';
 import { LandingNav } from './LandingNav';
 import { CINTAS } from './cintas';
@@ -518,6 +519,9 @@ export function Landing({ d }: { d: DatosLanding }) {
         </div>
       </section>
 
+      {/* ============ 1c. NUESTRO EQUIPO: las manos que cocinan y atienden ============ */}
+      <Equipo />
+
       <Marquee {...CINTAS.inicio} />
 
 
@@ -581,9 +585,14 @@ export function Landing({ d }: { d: DatosLanding }) {
                 Abrir el menú digital
                 <span className="material-symbols-outlined text-title-md transition-transform group-hover:translate-x-1" aria-hidden="true">chevron_right</span>
               </Link>
-              <span className="font-label text-label-md text-washi/85">
-                o escanea el QR <span lang="ja" className="font-jp text-gold-light">· いただきます</span>
-              </span>
+              {/* QR del menú: en computadora se escanea con el celular. En el celular no tiene caso
+                  (ya están en el teléfono), ahí basta el botón. */}
+              <div className="hidden md:flex items-center gap-3">
+                <span className="font-label text-label-lg text-washi/85">o escanéalo</span>
+                <div className="p-1.5 rounded-xl bg-white border-2 border-kintsugi-gold shadow-[0_14px_30px_-10px_rgba(0,0,0,.6)] rotate-[-3deg]">
+                  <Image src="/img/landing/qr-menu.svg" alt="Código QR del menú digital de Kintsugi" width={112} height={112} unoptimized className="block w-28 h-28" />
+                </div>
+              </div>
             </div>
           </div>
 

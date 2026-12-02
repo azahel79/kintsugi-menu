@@ -43,9 +43,15 @@ function Acceso({ href, color, icono, titulo, texto }: { href: string; color: st
 }
 
 async function Resumen() {
-  const [{ productos }, { promos }, sushi] = await Promise.all([adminCatalogo(), adminPromos(), adminSushi()]);
-  const activos = productos.filter((p) => p.disponible).length;
-  const agotados = productos.length - activos;
+  const [{ secciones, categorias, productos }, { promos }, sushi] = await Promise.all([adminCatalogo(), adminPromos(), adminSushi()]);
+  // Conteo por sección del menú (Ramen y Sushi, Para compartir, Bebidas, Dulcería…).
+  const porSeccion = secciones.map((sec) => {
+    const cats = categorias.filter((c) => c.seccionId === sec.id);
+    const ids = new Set(cats.map((c) => c.id));
+    const prods = productos.filter((p) => ids.has(p.categoriaId));
+    const activos = prods.filter((p) => p.disponible).length;
+    return { ...sec, activos, agotados: prods.length - activos, tienda: cats.some((c) => c.estilo === 'tienda') };
+  });
   const vigentes = promos.filter((p) => p.activa).length;
   const ings = sushi.ingredientes.filter((i) => i.activo).length;
 
@@ -63,17 +69,25 @@ async function Resumen() {
         <Image src="/img/panda.jpg" alt="" width={64} height={64} className="w-16 h-16 rounded-full object-cover object-top border-2 border-kintsugi-gold shrink-0" />
       </section>
 
-      <section aria-label="Resumen del menú" className="grid grid-cols-2 gap-gutter-md">
-        <div className="rounded-md tarjeta-washi border border-kintsugi-gold/70 p-gutter-md flex flex-col gap-gutter-xs">
-          <span className="font-label text-label-sm text-smoke-gray">Platillos activos</span>
-          <span className="font-headline text-headline-lg tabular-nums">{activos}</span>
-          {agotados > 0 && (
-            <Link href="/admin/platillos?estado=agotados" className="font-body text-body-sm text-error underline underline-offset-2">
-              {agotados} agotado{agotados > 1 ? 's' : ''}
-            </Link>
-          )}
-        </div>
-        <div className="rounded-md tarjeta-washi border border-kintsugi-gold/70 p-gutter-md flex flex-col gap-gutter-xs">
+      <section aria-label="Resumen del menú por sección" className="grid grid-cols-2 gap-gutter-md">
+        {porSeccion.map((sec) => (
+          <div key={sec.id} className="rounded-md tarjeta-washi border border-kintsugi-gold/70 p-gutter-md flex flex-col gap-gutter-xs">
+            <span className="flex flex-col">
+              <span lang="ja" className="font-label text-label-sm text-primary">{sec.jp}</span>
+              <span className="font-label text-label-sm text-smoke-gray">{sec.nombre}</span>
+            </span>
+            <span className="flex items-baseline gap-1.5">
+              <span className="font-headline text-headline-lg tabular-nums">{sec.activos}</span>
+              <span className="font-body text-body-sm text-smoke-gray">{sec.tienda ? 'productos' : 'platillos'} activos</span>
+            </span>
+            {sec.agotados > 0 && (
+              <Link href="/admin/platillos?estado=agotados" className="font-body text-body-sm text-error underline underline-offset-2">
+                {sec.agotados} agotado{sec.agotados > 1 ? 's' : ''}
+              </Link>
+            )}
+          </div>
+        ))}
+        <div className="odd:last:col-span-2 rounded-md tarjeta-washi border border-kintsugi-gold/70 p-gutter-md flex flex-col gap-gutter-xs">
           <span className="font-label text-label-sm text-smoke-gray">Promos vigentes</span>
           <span className="font-headline text-headline-lg text-primary tabular-nums">{vigentes}</span>
         </div>
@@ -82,7 +96,7 @@ async function Resumen() {
       <section className="flex flex-col gap-gutter-md">
         <h2 className="self-start inline-flex items-center gap-gutter-sm px-gutter-md py-1 rounded-sm bg-ink-black text-washi shadow-md before:content-[''] before:size-2 before:shrink-0 before:rotate-45 before:rounded-[1px] before:bg-primary font-headline text-title-md uppercase">¿Qué quieres editar?</h2>
         <div className="grid grid-cols-1 gap-gutter-sm">
-          <Acceso href="/admin/platillos" color="bg-primary text-on-primary" icono="ramen_dining" titulo="Platillos y precios" texto="Ramen, sushi, entradas, bebidas y postres" />
+          <Acceso href="/admin/platillos" color="bg-primary text-on-primary" icono="ramen_dining" titulo="Platillos y precios" texto="Ramen, sushi, entradas, bebidas, postres y dulcería" />
           <Acceso href="/admin/promos" color="bg-tertiary text-on-tertiary" icono="local_offer" titulo="Promociones y banners" texto="Activa o edita promos como 2x$150" />
           <Acceso href="/admin/sushi" color="bg-secondary text-on-secondary" icono="set_meal" titulo="Arma tu sushi" texto={`Rollos, ${ings} ingredientes y precios extra`} />
           <Acceso href="/admin/categorias" color="bg-washi text-ink-black border border-kintsugi-gold" icono="category" titulo="Secciones y categorías" texto="Nombres, notas y textos japoneses" />

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 const ENLACES = [
   ['#barra', 'La barra', '厨房'],
+  ['#equipo', 'Equipo', '職人'],
   ['#platillos', 'Platillos', '料理'],
   ['#galeria', 'Galería', '空間'],
   ['#tienda', 'Dulcería', '駄菓子'],

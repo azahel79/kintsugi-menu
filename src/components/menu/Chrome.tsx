@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { GrietaDorada } from '@/components/anim/Kintsugi';
+import { GrietaDorada, Makimono } from '@/components/anim/Kintsugi';
 import { LetrasCaen } from '@/components/anim/Letras';
 import { FarolViento, FondoParallax, LogoCompacto, ProgresoOro } from '@/components/anim/Scroll';
 import { enlaceSeguro, waLink, type Menu } from '@/lib/menu';
@@ -67,6 +67,36 @@ export function MenuHeader({ menu, activa }: { menu: Menu; activa: string }) {
   );
 }
 
+/**
+ * Anuncio al final de cada pestaña: invita a conocer la página oficial (galería, eventos,
+ * dulcería, cómo llegar). Quien llega por el QR de la mesa casi nunca sabe que existe.
+ */
+export function AnuncioPagina() {
+  return (
+    <Makimono as="div" className="relative z-10 rounded-lg border-2 border-ink-black/80 overflow-hidden bg-ink-black shadow-[0_18px_40px_-18px_rgba(0,0,0,.7)]">
+      <Link href="/" className="group block" aria-label="Visitar la página oficial de Kintsugi">
+        <div className="relative h-40">
+          <Image src="/img/landing/fachada.webp" alt="" fill sizes="(max-width: 448px) 100vw, 448px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+          <div className="absolute inset-0 bg-linear-to-t from-ink-black via-ink-black/40 to-transparent" />
+          <span className="absolute top-gutter-sm left-gutter-sm inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-sm bg-primary text-on-primary font-label text-label-sm -rotate-2 shadow-md">
+            <span lang="ja">公式サイト</span>· Página oficial
+          </span>
+        </div>
+        <div className="relative px-gutter-md pb-gutter-md -mt-8 flex flex-col gap-gutter-xs text-washi">
+          <p className="font-headline text-headline-md uppercase text-washi">Conoce más de Kintsugi</p>
+          <p className="font-body text-body-sm text-washi/80 text-pretty">
+            Fotos del local, eventos en el local y a domicilio, la Dulcería Kintsugi y cómo llegar.
+          </p>
+          <span className="mt-gutter-xs self-start inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-kintsugi-gold text-ink-black font-label text-label-lg font-bold group-hover:bg-gold-light transition-colors">
+            Visitar página oficial
+            <span className="material-symbols-outlined text-title-md transition-transform group-hover:translate-x-0.5" aria-hidden="true">chevron_right</span>
+          </span>
+        </div>
+      </Link>
+    </Makimono>
+  );
+}
+
 export function MenuFooter({ menu }: { menu: Menu }) {
   const n = menu.negocio;
   const fb = enlaceSeguro(n.facebook);
@@ -121,6 +151,10 @@ export function MenuFooter({ menu }: { menu: Menu }) {
           </a>
         )}
       </div>
+      <Link href="/" className="relative self-center inline-flex items-center gap-1 font-label text-label-sm text-kintsugi-gold hover:text-gold-light underline underline-offset-4">
+        Visita nuestra página oficial
+        <span className="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+      </Link>
       <GrietaDorada variante={2} className="relative opacity-80" />
     </footer>
   );
