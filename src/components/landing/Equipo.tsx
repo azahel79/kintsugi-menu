@@ -31,7 +31,8 @@ const PERSONAS = [
 
 const JUNTOS = [
   { foto: E('equipo-negro'), alt: 'David y Alexis con filipinas negras en el comedor de Kintsugi', pie: 'Listos para el servicio', giro: '-rotate-3' },
-  { foto: E('equipo-barra'), alt: 'David y Alexis en la cocina con bandanas ninja, cubrebocas y guantes, posando divertidos', pie: 'Manos a la obra', giro: 'rotate-1' },
+  // horizontal: polaroid más ancha (en celular va sola abajo, a todo lo ancho)
+  { foto: E('equipo-selfie'), alt: 'Selfie de Yair con Alexis y David en la entrada de Kintsugi, los tres sonriendo con el pulgar arriba', pie: 'Selfie en la entrada', giro: 'rotate-1', ancha: true },
   { foto: E('equipo-azul'), alt: 'David y Alexis con filipinas azules frente a la barra', pie: 'De la barra a tu mesa', giro: 'rotate-2' },
 ] as const;
 
@@ -165,21 +166,24 @@ export function Equipo() {
         {/* Los dos juntos, como fotos pegadas en la pared */}
         <div className="mt-20 md:mt-24 flex flex-col items-center gap-8">
           {/* 3 fotos: en celular van 2 arriba y 1 centrada abajo; desde tablet, las 3 en fila */}
-          <div className="w-full flex flex-wrap justify-center gap-x-4 gap-y-8 sm:gap-6 lg:gap-8">
-            {JUNTOS.map((f) => (
+          <div className="w-full flex flex-wrap items-center justify-center gap-x-4 gap-y-8 sm:gap-6 lg:gap-8">
+            {JUNTOS.map((f) => {
+              const ancha = 'ancha' in f && f.ancha;
+              return (
               // data-r va afuera: la animación de entrada usa transform y borraría el giro de la foto.
-              <div key={f.foto} data-r className="w-[calc(50%_-_0.5rem)] sm:w-auto">
-                <figure className={`w-full sm:w-[28vw] max-w-[260px] bg-washi p-2 sm:p-3 pb-9 sm:pb-12 rounded-[2px] shadow-[0_24px_50px_-20px_rgba(0,0,0,.9)] ${f.giro} transition-[rotate,scale] duration-500 hover:rotate-0 hover:scale-[1.03]`}>
-                  <div className="relative aspect-[3/4] overflow-hidden">
-                    <Image src={f.foto} alt={f.alt} fill sizes="(min-width:640px) 260px, 45vw" quality={85} className="object-cover object-top" />
+              <div key={f.foto} data-r className={ancha ? 'w-full order-last sm:order-none sm:w-auto flex justify-center' : 'w-[calc(50%_-_0.5rem)] sm:w-auto'}>
+                <figure className={`${ancha ? 'w-full max-w-[420px] sm:w-[34vw] sm:max-w-[380px]' : 'w-full sm:w-[25vw] max-w-[260px]'} bg-washi p-2 sm:p-3 pb-9 sm:pb-12 rounded-[2px] shadow-[0_24px_50px_-20px_rgba(0,0,0,.9)] ${f.giro} transition-[rotate,scale] duration-500 hover:rotate-0 hover:scale-[1.03]`}>
+                  <div className={`relative ${ancha ? 'aspect-[4/3]' : 'aspect-[3/4]'} overflow-hidden`}>
+                    <Image src={f.foto} alt={f.alt} fill sizes={ancha ? '(min-width:640px) 380px, 92vw' : '(min-width:640px) 260px, 45vw'} quality={85} className={ancha ? 'object-cover' : 'object-cover object-top'} />
                   </div>
                   <figcaption className="mt-2 sm:mt-3 text-center font-label text-[11px] sm:text-label-sm tracking-[.12em] uppercase text-ink-black/70">{f.pie}</figcaption>
                 </figure>
               </div>
-            ))}
+              );
+            })}
           </div>
           <p data-r className="flex items-center gap-3 font-label text-label-sm tracking-[.3em] uppercase text-kintsugi-gold">
-            David y Alexis
+            Yair, Alexis y David
             <span lang="ja" className="font-jp tracking-normal normal-case text-washi">いらっしゃいませ</span>
           </p>
         </div>
